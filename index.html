@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2744" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -77,6 +81,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Tirta Buana Agung</h1>
               <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-gold-400/20 border border-gold-300/50 text-gold-300">TBA</span>
+              <span id="roleBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-white/15 border border-white/25 text-sky-100">Mode Publik</span>
             </div>
             <p class="text-xs sm:text-sm text-sky-100 mt-0.5">Swimming Club &bull; Manajemen Atlet, Absensi, Best Time &amp; Jadwal</p>
           </div>
@@ -85,17 +90,23 @@
         <!-- Aksi Header -->
         <div class="flex flex-wrap items-center gap-2">
           <span id="saveIndicator" class="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-3 py-1.5 rounded-full">
-            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-            Tersimpan Otomatis
+            <span id="cloudDot" class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
+            <span id="cloudStatusText">Menyiapkan Cloud...</span>
           </span>
-          <button onclick="document.getElementById('logoUploadInput').click()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-gold-400/20 hover:bg-gold-400/30 border border-gold-300/50 text-gold-300 px-3 py-1.5 rounded-xl transition cursor-pointer">
+          <button onclick="manualRefreshCloud()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-sky-500/25 hover:bg-sky-500/35 border border-sky-300/50 text-white px-3 py-1.5 rounded-xl transition cursor-pointer">
+            ↻ Refresh Cloud
+          </button>
+          <button id="adminAuthBtn" onclick="handleAdminAuthButton()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-gold-400 hover:bg-gold-300 text-navy-950 px-3 py-1.5 rounded-xl transition cursor-pointer">
+            Login Admin
+          </button>
+          <button id="btnLogo" onclick="document.getElementById('logoUploadInput').click()" class="admin-only inline-flex items-center gap-1.5 text-xs font-semibold bg-gold-400/20 hover:bg-gold-400/30 border border-gold-300/50 text-gold-300 px-3 py-1.5 rounded-xl transition cursor-pointer">
             Ganti Logo
           </button>
           <input id="logoUploadInput" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
           <button onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-3 py-1.5 rounded-xl transition cursor-pointer">
             Backup JSON
           </button>
-          <button onclick="document.getElementById('restoreJsonInput').click()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-3 py-1.5 rounded-xl transition cursor-pointer">
+          <button id="btnRestore" onclick="document.getElementById('restoreJsonInput').click()" class="admin-only inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-3 py-1.5 rounded-xl transition cursor-pointer">
             Restore JSON
           </button>
           <input id="restoreJsonInput" type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
@@ -167,7 +178,7 @@
             <option value="Pemula/Umum">Pemula/Umum</option>
           </select>
         </div>
-        <button onclick="openAthleteModal()" class="bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+        <button onclick="openAthleteModal()" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
           + Tambah Atlet
         </button>
       </div>
@@ -204,7 +215,7 @@
             <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tahun</label>
             <div class="flex items-center gap-1.5">
               <select id="attYear" onchange="renderAttendance()" class="px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500"></select>
-              <button onclick="addNextYear()" title="Tambah Tahun Berikutnya" class="px-3 py-2 text-xs font-bold rounded-xl border border-ocean-200 bg-ocean-50 text-ocean-700 hover:bg-ocean-100 cursor-pointer">+ Tambah Tahun</button>
+              <button onclick="addNextYear()" title="Tambah Tahun Berikutnya" class="admin-only px-3 py-2 text-xs font-bold rounded-xl border border-ocean-200 bg-ocean-50 text-ocean-700 hover:bg-ocean-100 cursor-pointer">+ Tambah Tahun</button>
             </div>
           </div>
           <div>
@@ -220,7 +231,7 @@
 
       <!-- Keterangan Status -->
       <div class="no-print flex flex-wrap items-center gap-3 text-xs bg-white px-4 py-2.5 rounded-xl border border-slate-200">
-        <span class="font-bold text-slate-700">Klik kotak tanggal untuk mengubah status:</span>
+        <span class="font-bold text-slate-700">Klik kotak tanggal untuk mengubah status (Admin):</span>
         <span class="inline-flex items-center gap-1"><span class="w-5 h-5 rounded bg-emerald-500 text-white font-bold flex items-center justify-center">H</span> Hadir</span>
         <span class="inline-flex items-center gap-1"><span class="w-5 h-5 rounded bg-sky-500 text-white font-bold flex items-center justify-center">I</span> Izin</span>
         <span class="inline-flex items-center gap-1"><span class="w-5 h-5 rounded bg-amber-500 text-white font-bold flex items-center justify-center">S</span> Sakit</span>
@@ -275,7 +286,7 @@
           <button onclick="printSection('competitions')" class="bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
             Cetak Personal Best Time
           </button>
-          <button onclick="openCompModal()" class="bg-ocean-600 hover:bg-ocean-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer">
+          <button onclick="openCompModal()" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer">
             + Tambah Lomba
           </button>
         </div>
@@ -301,7 +312,7 @@
         <div id="compEmpty" class="hidden py-12 text-center text-sm text-slate-500">Belum ada catatan lomba.</div>
       </div>
 
-      <!-- A. REKAP TRIWULANAN (3 BULAN / 3 EVENT NOMOR SAMA) -->
+      <!-- A. REKAP TRIWULANAN -->
       <div id="quarterlyPrintArea" class="print-card bg-white rounded-2xl border-2 border-navy-900/15 shadow-sm overflow-hidden">
         <div class="px-5 py-4 bg-gradient-to-r from-navy-900 to-navy-800 text-white flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div>
@@ -325,7 +336,7 @@
               <option value="Selam">Selam</option>
             </select>
             <select id="qtrAthlete" onchange="renderQuarterlyRecap()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-navy-950 text-white border border-white/20"></select>
-            <button onclick="loadQuarterlySampleData()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/20 text-sky-100 border border-sky-300/40 hover:bg-sky-500/30 cursor-pointer">Muat Data Contoh 3 Event</button>
+            <button onclick="loadQuarterlySampleData()" class="admin-only px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/20 text-sky-100 border border-sky-300/40 hover:bg-sky-500/30 cursor-pointer">Muat Data Contoh 3 Event</button>
             <button onclick="printSection('quarterly')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-gold-400 text-navy-950 hover:bg-gold-300 cursor-pointer">Cetak Rekap Triwulan</button>
           </div>
         </div>
@@ -368,7 +379,7 @@
         </div>
       </div>
 
-      <!-- B. REKAP SEMESTERAN / RAPOR ATLET (6 BULAN SEKALI) -->
+      <!-- B. REKAP SEMESTERAN -->
       <div id="semesterPrintArea" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 bg-ocean-700 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
@@ -415,21 +426,45 @@
             Tes Notifikasi
           </button>
         </div>
-        <button onclick="openScheduleModal()" class="bg-ocean-600 hover:bg-ocean-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer">
+        <button onclick="openScheduleModal()" class="admin-only bg-ocean-600 hover:bg-ocean-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer">
           + Tambah Sesi Latihan
         </button>
       </div>
 
       <div id="scheduleGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       <div id="scheduleEmpty" class="hidden bg-white rounded-2xl border border-slate-200 py-12 text-center text-sm text-slate-500">
-        Belum ada jadwal latihan. Klik <strong>+ Tambah Sesi Latihan</strong> untuk menambahkan.
+        Belum ada jadwal latihan.
       </div>
     </section>
   </main>
 
   <footer class="no-print mt-auto bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    &copy; <span id="footerYear">2027</span> <strong>Tirta Buana Agung (TBA) Swimming Club</strong> &bull; Data tersimpan otomatis di perangkat Anda (IndexedDB).
+    &copy; <span id="footerYear">2027</span> <strong>Tirta Buana Agung (TBA) Swimming Club</strong> &bull; Cache lokal IndexedDB + Sinkronisasi Cloud.
   </footer>
+
+  <!-- ================= MODAL: LOGIN ADMIN ================= -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden fade-in">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <h3 class="font-bold">Login Admin TBA</h3>
+        <button onclick="closeModal('adminLoginModal')" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Email Admin</label>
+          <input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@tba-club.id" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password</label>
+          <input id="adminPassword" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold text-navy-950 bg-gold-400 hover:bg-gold-300 rounded-xl cursor-pointer">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ================= MODAL: TAMBAH ATLET ================= -->
   <div id="athleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
@@ -447,12 +482,8 @@
           <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kategori / Kelompok Umur *</label>
           <input id="athCat" list="catList" required placeholder="Contoh: KU III" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-ocean-500" />
           <datalist id="catList">
-            <option value="KU I"></option>
-            <option value="KU II"></option>
-            <option value="KU III"></option>
-            <option value="KU IV"></option>
-            <option value="KU V"></option>
-            <option value="Senior"></option>
+            <option value="KU I"></option><option value="KU II"></option><option value="KU III"></option>
+            <option value="KU IV"></option><option value="KU V"></option><option value="Senior"></option>
             <option value="Pemula/Umum"></option>
           </datalist>
         </div>
@@ -496,19 +527,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Event *</label>
-            <input id="compEvent" type="text" required placeholder="Contoh: Kejurda Renang 2027" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300" />
+            <input id="compEvent" type="text" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tempat *</label>
-            <input id="compPlace" type="text" required placeholder="Contoh: Kolam Renang A" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300" />
+            <input id="compPlace" type="text" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Cabang *</label>
             <select id="compBranch" onchange="updateStyleOptions()" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white">
-              <option value="Renang">Renang</option>
-              <option value="Selam">Selam</option>
+              <option value="Renang">Renang</option><option value="Selam">Selam</option>
             </select>
           </div>
           <div>
@@ -522,12 +552,12 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Waktu (MM.SS.ms / HH.MM.SS) *</label>
-            <input id="compTime" type="text" required placeholder="Contoh: 00.01.44" class="w-full px-3 py-2.5 text-sm font-mono rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Waktu (MM.SS.ms) *</label>
+            <input id="compTime" type="text" required placeholder="00.01.44" class="w-full px-3 py-2.5 text-sm font-mono rounded-xl border border-slate-300" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Prestasi</label>
-            <input id="compAch" type="text" placeholder="Contoh: Juara 1 / Medali Emas" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300" />
+            <input id="compAch" type="text" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -563,11 +593,11 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tempat Latihan *</label>
-          <input id="schPlace" type="text" required placeholder="Contoh: Kolam Renang A" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300" />
+          <input id="schPlace" type="text" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Catatan (Opsional)</label>
-          <textarea id="schNote" rows="2" placeholder="Fokus teknik, peralatan fins/papan, dll..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          <textarea id="schNote" rows="2" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('scheduleModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
@@ -594,10 +624,8 @@
     </div>
   </div>
 
-  <!-- Input File Tersembunyi untuk Upload/Ganti NIS & NIAS -->
   <input id="quickDocInput" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleQuickDocChange(event)" />
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-navy-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl">
     <span id="toastText"></span>
   </div>
@@ -606,18 +634,14 @@
     const DB_NAME = 'TBA_Complete_DB';
     const DB_VERSION = 1;
     let db = null;
+    let isAdmin = false;
 
     const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const DAYS_SHORT = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
     const DAYS_FULL = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-
     const STYLES = {
-      Renang: [
-        'Gaya Kupu-kupu', 'Gaya Punggung', 'Gaya Dada', 'Gaya Bebas',
-        'Kaki Bebas Papan', 'Kaki Dada Papan',
-        'Gaya Bebas Fins', 'Gaya Kupu-kupu Fins', 'Gaya Punggung Fins', 'Kaki Bebas Papan Fins'
-      ],
-      Selam: ['Bifin', 'Surface', 'Apnea']
+      Renang: ['Gaya Kupu-kupu','Gaya Punggung','Gaya Dada','Gaya Bebas','Kaki Bebas Papan','Kaki Dada Papan','Gaya Bebas Fins','Gaya Kupu-kupu Fins','Gaya Punggung Fins','Kaki Bebas Papan Fins'],
+      Selam: ['Bifin','Surface','Apnea']
     };
     const DISTANCES = {
       Renang: ['25m','50m','100m','200m','400m','800m','1500m'],
@@ -625,19 +649,48 @@
     };
 
     let state = {
-      athletes: [],
-      attendance: {}, // { 'YYYY-MM-DD': { athleteId: 'H'|'I'|'S'|'A' } }
-      competitions: [],
-      schedules: [],
-      reportOverrides: {}, // { 'athleteId|YYYY|S1|S2': 'A - Sangat Baik' }
-      years: [2027, 2028, 2029, 2030, 2031],
-      clubLogo: null
+      athletes: [], attendance: {}, competitions: [], schedules: [],
+      reportOverrides: {}, years: [2027, 2028, 2029, 2030, 2031], clubLogo: null
     };
     let quickDocTarget = { athleteId: null, field: null };
     let previewBlobUrl = null;
     let notifiedIds = new Set();
 
-    // ---------- IndexedDB ----------
+    function applyAdminUI() {
+      const badge = document.getElementById('roleBadge');
+      const authBtn = document.getElementById('adminAuthBtn');
+      if (badge) {
+        badge.textContent = isAdmin ? 'Mode Admin' : 'Mode Publik';
+        badge.className = isAdmin
+          ? 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-400/25 border border-emerald-300 text-emerald-200'
+          : 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-white/15 border border-white/25 text-sky-100';
+      }
+      if (authBtn) authBtn.textContent = isAdmin ? 'Keluar Admin' : 'Login Admin';
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+    }
+    function requireAdmin() {
+      if (isAdmin) return true;
+      showToast('Silakan Login Admin terlebih dahulu.');
+      openModal('adminLoginModal');
+      return false;
+    }
+    function handleAdminAuthButton() {
+      if (isAdmin) {
+        if (window.logoutAdminCloud) window.logoutAdminCloud();
+      } else {
+        document.getElementById('adminPassword').value = '';
+        openModal('adminLoginModal');
+      }
+    }
+    async function submitAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      if (!window.loginAdminCloud) return showToast('Modul Supabase belum siap.');
+      const ok = await window.loginAdminCloud(email, password);
+      if (ok) closeModal('adminLoginModal');
+    }
+
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -661,23 +714,25 @@
       return new Promise((resolve, reject) => {
         const tx = db.transaction('kv', 'readwrite');
         const req = tx.objectStore('kv').put({ key, value });
-        req.onsuccess = () => { flashSaved(); resolve(); };
+        req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
-    async function persistState() {
+    function setCloudStatus(text, ok = true) {
+      const el = document.getElementById('cloudStatusText');
+      const dot = document.getElementById('cloudDot');
+      if (el) el.textContent = text;
+      if (dot) dot.className = `w-2 h-2 rounded-full ${ok ? 'bg-emerald-300' : 'bg-amber-300'} animate-pulse`;
+    }
+    async function persistState(skipCloud = false) {
       await dbSet('appState', state);
       updateStats();
       updateIncomingBanner();
-    }
-    function flashSaved() {
-      const el = document.getElementById('saveIndicator');
-      if (!el) return;
-      el.classList.add('scale-105');
-      setTimeout(() => el.classList.remove('scale-105'), 200);
+      if (!skipCloud && isAdmin && window.pushStateToCloud) {
+        await window.pushStateToCloud(state);
+      }
     }
 
-    // ---------- Helpers ----------
     const uid = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     function showToast(msg) {
@@ -702,11 +757,9 @@
         r.readAsDataURL(file);
       });
     }
-    // Parse waktu "00.01.44" / "01:23.45" / "00.00.28.50" ke angka detik/ms untuk dibandingkan
     function parseTimeToSeconds(str) {
       if (!str) return NaN;
-      const cleaned = String(str).trim().replace(/:/g, '.');
-      const parts = cleaned.split('.').map(Number);
+      const parts = String(str).trim().replace(/:/g, '.').split('.').map(Number);
       if (parts.some(isNaN)) return NaN;
       if (parts.length === 2) return parts[0] * 60 + parts[1];
       if (parts.length === 3) return parts[0] * 60 + parts[1] + parts[2] / 100;
@@ -714,7 +767,6 @@
       return parts[0];
     }
 
-    // ---------- Sample Data Awal ----------
     function seedSampleData() {
       const a1 = uid(), a2 = uid(), a3 = uid();
       state.athletes = [
@@ -723,98 +775,65 @@
         { id: a3, name: 'Raka Mahendra', category: 'Senior', nis: null, nias: null }
       ];
       state.competitions = [
-        // Aditya Pratama: Selalu Konsisten / Membaik (3 event 100m Gaya Bebas di Q1 2027)
         { id: uid(), athleteId: a1, event: 'Kejurda Aquatic 2027', place: 'Kolam Renang A', date: '2027-01-12', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.44', achievement: 'Juara 3' },
         { id: uid(), athleteId: a1, event: 'Open Swimming TBA 2027', place: 'Kolam Renang A', date: '2027-02-14', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.36', achievement: 'Juara 2' },
-        { id: uid(), athleteId: a1, event: 'Bali Sprint Cup 2027', place: 'Kolam Renang A', date: '2027-03-20', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.30', achievement: 'Juara 1 / Emas' },
-        // Nadia Azzahra: Turun Berturut-turut (3 event 50m Surface di Q1 2027)
-        { id: uid(), athleteId: a2, event: 'Kejurda Selam 2027', place: 'Kolam Tirta', date: '2027-01-15', branch: 'Selam', style: 'Surface', distance: '50m', time: '00.01.35', achievement: 'Juara 2' },
-        { id: uid(), athleteId: a2, event: 'Finswimming Cup 2027', place: 'Kolam Tirta', date: '2027-02-18', branch: 'Selam', style: 'Surface', distance: '50m', time: '00.01.45', achievement: 'Finalis' },
-        { id: uid(), athleteId: a2, event: 'Tirta Series 2027', place: 'Kolam Tirta', date: '2027-03-22', branch: 'Selam', style: 'Surface', distance: '50m', time: '00.01.50', achievement: 'Evaluasi' },
-        // Raka Mahendra: Naik Turun / Tidak Konsisten (3 event 200m Gaya Bebas di Q1 2027)
-        { id: uid(), athleteId: a3, event: 'Kejurda Aquatic 2027', place: 'Kolam Renang A', date: '2027-01-18', branch: 'Renang', style: 'Gaya Bebas', distance: '200m', time: '00.02.18', achievement: 'Juara 2' },
-        { id: uid(), athleteId: a3, event: 'Open Swimming TBA 2027', place: 'Kolam Renang A', date: '2027-02-25', branch: 'Renang', style: 'Gaya Bebas', distance: '200m', time: '00.02.25', achievement: 'Finalis' },
-        { id: uid(), athleteId: a3, event: 'Bali Sprint Cup 2027', place: 'Kolam Renang A', date: '2027-03-28', branch: 'Renang', style: 'Gaya Bebas', distance: '200m', time: '00.02.12', achievement: 'Juara 1' }
+        { id: uid(), athleteId: a1, event: 'Bali Sprint Cup 2027', place: 'Kolam Renang A', date: '2027-03-20', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.30', achievement: 'Juara 1 / Emas' }
       ];
-      const todayStr = new Date().toISOString().slice(0, 10);
       state.schedules = [
-        { id: uid(), date: todayStr, start: '15:00', end: '17:00', place: 'Kolam Renang A', note: 'Bawa papan & fins untuk sesi teknik.' },
-        { id: uid(), date: '2027-01-03', start: '06:30', end: '08:30', place: 'Kolam Renang Utama', note: 'Latihan ketahanan & speed.' }
+        { id: uid(), date: new Date().toISOString().slice(0, 10), start: '15:00', end: '17:00', place: 'Kolam Renang A', note: 'Bawa papan & fins untuk sesi teknik.' }
       ];
     }
 
     async function loadQuarterlySampleData() {
-      if (!state.athletes.length) {
-        seedSampleData();
-      } else {
-        const baseAth = state.athletes[0];
-        const sampleRows = [
-          { event: 'Contoh Q1 Event 1', place: 'Kolam Renang A', date: '2027-01-10', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.44', achievement: 'Contoh' },
-          { event: 'Contoh Q1 Event 2', place: 'Kolam Renang A', date: '2027-02-12', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.38', achievement: 'Contoh' },
-          { event: 'Contoh Q1 Event 3', place: 'Kolam Renang A', date: '2027-03-14', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.32', achievement: 'Contoh' }
-        ];
-        sampleRows.forEach(r => {
-          const exists = state.competitions.some(c => c.athleteId === baseAth.id && c.date === r.date && c.event === r.event);
-          if (!exists) state.competitions.push({ id: uid(), athleteId: baseAth.id, ...r });
-        });
-      }
-      if (!state.years.includes(2027)) state.years.push(2027);
+      if (!requireAdmin()) return;
+      if (!state.athletes.length) seedSampleData();
+      const baseAth = state.athletes[0];
+      const sampleRows = [
+        { event: 'Contoh Q1 Event 1', place: 'Kolam Renang A', date: '2027-01-10', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.44', achievement: 'Contoh' },
+        { event: 'Contoh Q1 Event 2', place: 'Kolam Renang A', date: '2027-02-12', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.38', achievement: 'Contoh' },
+        { event: 'Contoh Q1 Event 3', place: 'Kolam Renang A', date: '2027-03-14', branch: 'Renang', style: 'Gaya Bebas', distance: '100m', time: '00.01.32', achievement: 'Contoh' }
+      ];
+      sampleRows.forEach(r => {
+        if (!state.competitions.some(c => c.athleteId === baseAth.id && c.date === r.date && c.event === r.event)) {
+          state.competitions.push({ id: uid(), athleteId: baseAth.id, ...r });
+        }
+      });
       await persistState();
-      document.getElementById('qtrYear').value = '2027';
-      document.getElementById('qtrPeriod').value = 'Q1';
-      document.getElementById('qtrBranch').value = 'ALL';
       renderCompetitions();
-      showToast('Data contoh 3 event Q1 2027 berhasil dimuat tanpa menghapus data asli.');
+      showToast('Data contoh 3 event dimuat.');
     }
 
-    // ---------- Navigation ----------
     function switchTab(tab) {
       ['athletes','attendance','competitions','schedule'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('tabBtn-' + t);
-        if (t === tab) {
-          btn.classList.add('border-ocean-600','text-ocean-700','font-bold');
-          btn.classList.remove('border-transparent','text-slate-500','font-semibold');
-        } else {
-          btn.classList.remove('border-ocean-600','text-ocean-700','font-bold');
-          btn.classList.add('border-transparent','text-slate-500','font-semibold');
-        }
+        btn.classList.toggle('border-ocean-600', t === tab);
+        btn.classList.toggle('text-ocean-700', t === tab);
+        btn.classList.toggle('font-bold', t === tab);
+        btn.classList.toggle('border-transparent', t !== tab);
+        btn.classList.toggle('text-slate-500', t !== tab);
       });
       if (tab === 'attendance') renderAttendance();
       if (tab === 'competitions') renderCompetitions();
       if (tab === 'schedule') renderSchedules();
     }
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-    function openModal(id) {
-      const m = document.getElementById(id);
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
 
-    // ---------- Logo Upload ----------
     function applyLogo(dataUrl) {
-      const img = document.getElementById('clubLogoImg');
-      const svg = document.getElementById('clubLogoSvg');
-      if (dataUrl) {
-        img.src = dataUrl; img.classList.remove('hidden');
-        svg.classList.add('hidden');
-      } else {
-        img.classList.add('hidden'); svg.classList.remove('hidden');
-      }
+      const img = document.getElementById('clubLogoImg'), svg = document.getElementById('clubLogoSvg');
+      if (dataUrl) { img.src = dataUrl; img.classList.remove('hidden'); svg.classList.add('hidden'); }
+      else { img.classList.add('hidden'); svg.classList.remove('hidden'); }
     }
     async function handleLogoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const obj = await readFile(file);
-      state.clubLogo = obj.dataUrl;
+      if (!requireAdmin()) return;
+      const file = e.target.files[0]; if (!file) return;
+      state.clubLogo = (await readFile(file)).dataUrl;
       applyLogo(state.clubLogo);
       await persistState();
-      showToast('Logo resmi TBA berhasil diperbarui.');
+      showToast('Logo resmi TBA diperbarui.');
     }
 
-    // ---------- Stats ----------
     function updateStats() {
       document.getElementById('statAthletes').textContent = state.athletes.length;
       document.getElementById('statCompetitions').textContent = state.competitions.length;
@@ -824,28 +843,17 @@
       const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
       let hCount = 0;
       Object.keys(state.attendance).forEach(k => {
-        if (k.startsWith(prefix)) {
-          Object.values(state.attendance[k] || {}).forEach(st => { if (st === 'H') hCount++; });
-        }
+        if (k.startsWith(prefix)) Object.values(state.attendance[k] || {}).forEach(st => { if (st === 'H') hCount++; });
       });
       document.getElementById('statMonthPresent').textContent = hCount;
     }
 
-    // ---------- TAB 1: ATHLETES ----------
     function renderAthletes() {
       const q = document.getElementById('searchAthlete').value.trim().toLowerCase();
       const cat = document.getElementById('filterAthleteCat').value;
-      const list = state.athletes.filter(a => {
-        if (q && !a.name.toLowerCase().includes(q)) return false;
-        if (cat !== 'ALL' && a.category !== cat) return false;
-        return true;
-      }).sort((a,b) => a.name.localeCompare(b.name, 'id'));
-
-      const tbody = document.getElementById('athletesTbody');
-      const empty = document.getElementById('athletesEmpty');
-      if (!list.length) {
-        tbody.innerHTML = ''; empty.classList.remove('hidden'); return;
-      }
+      const list = state.athletes.filter(a => (!q || a.name.toLowerCase().includes(q)) && (cat === 'ALL' || a.category === cat)).sort((a,b) => a.name.localeCompare(b.name, 'id'));
+      const tbody = document.getElementById('athletesTbody'), empty = document.getElementById('athletesEmpty');
+      if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
       tbody.innerHTML = list.map((a, i) => `
         <tr class="hover:bg-ocean-50/40">
@@ -854,128 +862,60 @@
           <td class="py-3 px-4"><span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-ocean-50 text-ocean-700 border border-ocean-200">${esc(a.category)}</span></td>
           <td class="py-3 px-4">${renderDocCell(a, 'nis')}</td>
           <td class="py-3 px-4">${renderDocCell(a, 'nias')}</td>
-          <td class="py-3 px-4 text-center">
-            <button onclick="deleteAthlete('${a.id}')" class="px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer">Hapus</button>
-          </td>
-        </tr>
-      `).join('');
+          <td class="py-3 px-4 text-center">${isAdmin ? `<button onclick="deleteAthlete('${a.id}')" class="px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer">Hapus</button>` : '<span class="text-xs text-slate-400">-</span>'}</td>
+        </tr>`).join('');
     }
     function renderDocCell(a, field) {
       const f = a[field];
-      if (!f) {
-        return `<button onclick="triggerQuickDoc('${a.id}','${field}')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-dashed border-ocean-400 text-ocean-700 hover:bg-ocean-50 cursor-pointer">+ Upload ${field.toUpperCase()}</button>`;
-      }
-      return `
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="previewDoc('${a.id}','${field}')" class="text-xs font-semibold text-ocean-700 hover:underline max-w-[120px] truncate cursor-pointer" title="${esc(f.name)}">${esc(f.name)}</button>
-          <button onclick="triggerQuickDoc('${a.id}','${field}')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 rounded cursor-pointer">Ganti</button>
-          <a href="${f.dataUrl}" download="${esc(f.name)}" class="px-2 py-0.5 text-[11px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded">Unduh</a>
-          <button onclick="removeDoc('${a.id}','${field}')" class="px-2 py-0.5 text-[11px] bg-rose-50 text-rose-600 hover:bg-rose-100 rounded cursor-pointer">Hapus</button>
-        </div>
-      `;
+      if (!f) return isAdmin ? `<button onclick="triggerQuickDoc('${a.id}','${field}')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-dashed border-ocean-400 text-ocean-700 hover:bg-ocean-50 cursor-pointer">+ Upload ${field.toUpperCase()}</button>` : '<span class="text-xs text-slate-400">Belum ada</span>';
+      return `<div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="previewDoc('${a.id}','${field}')" class="text-xs font-semibold text-ocean-700 hover:underline max-w-[120px] truncate cursor-pointer">${esc(f.name)}</button>
+        <a href="${f.dataUrl}" download="${esc(f.name)}" class="px-2 py-0.5 text-[11px] bg-emerald-50 text-emerald-700 rounded">Unduh</a>
+        ${isAdmin ? `<button onclick="triggerQuickDoc('${a.id}','${field}')" class="px-2 py-0.5 text-[11px] bg-slate-100 rounded cursor-pointer">Ganti</button><button onclick="removeDoc('${a.id}','${field}')" class="px-2 py-0.5 text-[11px] bg-rose-50 text-rose-600 rounded cursor-pointer">Hapus</button>` : ''}
+      </div>`;
     }
-    function openAthleteModal() {
-      document.getElementById('athName').value = '';
-      document.getElementById('athCat').value = '';
-      document.getElementById('athNis').value = '';
-      document.getElementById('athNias').value = '';
-      openModal('athleteModal');
-    }
+    function openAthleteModal() { if (!requireAdmin()) return; ['athName','athCat','athNis','athNias'].forEach(id => document.getElementById(id).value = ''); openModal('athleteModal'); }
     async function saveAthleteForm(e) {
-      e.preventDefault();
-      const name = document.getElementById('athName').value.trim();
-      const category = document.getElementById('athCat').value.trim();
-      const nisF = document.getElementById('athNis').files[0];
-      const niasF = document.getElementById('athNias').files[0];
-      const ath = {
-        id: uid(), name, category,
-        nis: nisF ? await readFile(nisF) : null,
-        nias: niasF ? await readFile(niasF) : null
-      };
-      state.athletes.push(ath);
-      await persistState();
-      closeModal('athleteModal');
-      renderAthletes();
-      showToast(`Atlet "${name}" ditambahkan.`);
+      e.preventDefault(); if (!requireAdmin()) return;
+      const name = document.getElementById('athName').value.trim(), category = document.getElementById('athCat').value.trim();
+      const nisF = document.getElementById('athNis').files[0], niasF = document.getElementById('athNias').files[0];
+      state.athletes.push({ id: uid(), name, category, nis: nisF ? await readFile(nisF) : null, nias: niasF ? await readFile(niasF) : null });
+      await persistState(); closeModal('athleteModal'); renderAthletes(); showToast(`Atlet "${name}" ditambahkan.`);
     }
-    async function deleteAthlete(id) {
-      state.athletes = state.athletes.filter(a => a.id !== id);
-      await persistState();
-      renderAthletes();
-      showToast('Atlet dihapus.');
-    }
-    function triggerQuickDoc(athleteId, field) {
-      quickDocTarget = { athleteId, field };
-      const inp = document.getElementById('quickDocInput');
-      inp.value = ''; inp.click();
-    }
+    async function deleteAthlete(id) { if (!requireAdmin()) return; state.athletes = state.athletes.filter(a => a.id !== id); await persistState(); renderAthletes(); showToast('Atlet dihapus.'); }
+    function triggerQuickDoc(athleteId, field) { if (!requireAdmin()) return; quickDocTarget = { athleteId, field }; const inp = document.getElementById('quickDocInput'); inp.value = ''; inp.click(); }
     async function handleQuickDocChange(e) {
-      const file = e.target.files[0];
-      if (!file || !quickDocTarget.athleteId) return;
-      const ath = state.athletes.find(a => a.id === quickDocTarget.athleteId);
-      if (!ath) return;
-      ath[quickDocTarget.field] = await readFile(file);
-      await persistState();
-      renderAthletes();
-      showToast(`Dokumen ${quickDocTarget.field.toUpperCase()} disimpan.`);
+      const file = e.target.files[0]; if (!file || !quickDocTarget.athleteId) return;
+      const ath = state.athletes.find(a => a.id === quickDocTarget.athleteId); if (!ath) return;
+      ath[quickDocTarget.field] = await readFile(file); await persistState(); renderAthletes(); showToast('Dokumen disimpan.');
     }
-    async function removeDoc(athleteId, field) {
-      const ath = state.athletes.find(a => a.id === athleteId);
-      if (!ath) return;
-      ath[field] = null;
-      await persistState();
-      renderAthletes();
-      showToast(`Dokumen ${field.toUpperCase()} dihapus.`);
-    }
+    async function removeDoc(athleteId, field) { if (!requireAdmin()) return; const ath = state.athletes.find(a => a.id === athleteId); if (!ath) return; ath[field] = null; await persistState(); renderAthletes(); }
     function previewDoc(athleteId, field) {
-      const ath = state.athletes.find(a => a.id === athleteId);
-      const f = ath && ath[field];
-      if (!f) return;
+      const ath = state.athletes.find(a => a.id === athleteId), f = ath && ath[field]; if (!f) return;
       document.getElementById('previewTitle').textContent = `${field.toUpperCase()} - ${ath.name}`;
       document.getElementById('previewSub').textContent = f.name;
-      const dl = document.getElementById('previewDownload');
-      dl.href = f.dataUrl; dl.download = f.name;
+      const dl = document.getElementById('previewDownload'); dl.href = f.dataUrl; dl.download = f.name;
       const body = document.getElementById('previewBody');
       if (previewBlobUrl) { URL.revokeObjectURL(previewBlobUrl); previewBlobUrl = null; }
-      const isPdf = (f.type || '').includes('pdf') || (f.name || '').toLowerCase().endsWith('.pdf');
-      if (isPdf) {
-        const arr = f.dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]);
-        const u8 = new Uint8Array(bstr.length);
+      if ((f.type || '').includes('pdf') || (f.name || '').toLowerCase().endsWith('.pdf')) {
+        const arr = f.dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]), u8 = new Uint8Array(bstr.length);
         for (let i = 0; i < bstr.length; i++) u8[i] = bstr.charCodeAt(i);
         previewBlobUrl = URL.createObjectURL(new Blob([u8], { type: mime }));
         body.innerHTML = `<iframe src="${previewBlobUrl}" class="w-full h-full rounded-xl bg-white border"></iframe>`;
-      } else {
-        body.innerHTML = `<img src="${f.dataUrl}" class="max-w-full max-h-full object-contain rounded-xl shadow" />`;
-      }
+      } else body.innerHTML = `<img src="${f.dataUrl}" class="max-w-full max-h-full object-contain rounded-xl shadow" />`;
       openModal('previewModal');
     }
-    function closePreview() {
-      closeModal('previewModal');
-      document.getElementById('previewBody').innerHTML = '';
-      if (previewBlobUrl) { URL.revokeObjectURL(previewBlobUrl); previewBlobUrl = null; }
-    }
+    function closePreview() { closeModal('previewModal'); document.getElementById('previewBody').innerHTML = ''; if (previewBlobUrl) { URL.revokeObjectURL(previewBlobUrl); previewBlobUrl = null; } }
 
-    // ---------- TAB 2: ABSENSI ----------
     function initCalendarControls() {
-      const mSel = document.getElementById('attMonth');
-      mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      document.getElementById('attMonth').innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
       const ySel = document.getElementById('attYear');
       ySel.innerHTML = state.years.map(y => `<option value="${y}">${y}</option>`).join('');
       ySel.value = state.years[0];
     }
-    async function addNextYear() {
-      const next = Math.max(...state.years) + 1;
-      state.years.push(next);
-      initCalendarControls();
-      document.getElementById('attYear').value = next;
-      await persistState();
-      renderAttendance();
-      showToast(`Tahun ${next} ditambahkan.`);
-    }
+    async function addNextYear() { if (!requireAdmin()) return; const next = Math.max(...state.years) + 1; state.years.push(next); initCalendarControls(); document.getElementById('attYear').value = next; await persistState(); renderAttendance(); }
     function getWeeks(year, month) {
-      const totalDays = new Date(year, month + 1, 0).getDate();
-      const weeks = [];
-      let cur = [];
+      const totalDays = new Date(year, month + 1, 0).getDate(), weeks = []; let cur = [];
       for (let d = 1; d <= totalDays; d++) {
         const dt = new Date(year, month, d);
         cur.push({ day: d, dow: dt.getDay(), name: DAYS_SHORT[dt.getDay()], key: `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}` });
@@ -984,25 +924,16 @@
       return weeks;
     }
     function renderAttendance() {
-      const year = Number(document.getElementById('attYear').value || 2027);
-      const month = Number(document.getElementById('attMonth').value || 0);
-      const weeks = getWeeks(year, month);
-      const wSel = document.getElementById('attWeek');
-      const prevW = Number(wSel.value || 0);
+      const year = Number(document.getElementById('attYear').value || 2027), month = Number(document.getElementById('attMonth').value || 0);
+      const weeks = getWeeks(year, month), wSel = document.getElementById('attWeek'), prevW = Number(wSel.value || 0);
       wSel.innerHTML = weeks.map((w, i) => `<option value="${i}">Minggu ${i+1} (${w[0].day}-${w[w.length-1].day} ${MONTHS[month].slice(0,3)})</option>`).join('');
-      const activeIdx = prevW < weeks.length ? prevW : 0;
-      wSel.value = activeIdx;
-      const activeWeek = weeks[activeIdx] || [];
-      const list = [...state.athletes].sort((a,b) => a.name.localeCompare(b.name, 'id'));
-
+      const activeIdx = prevW < weeks.length ? prevW : 0; wSel.value = activeIdx;
+      const activeWeek = weeks[activeIdx] || [], list = [...state.athletes].sort((a,b) => a.name.localeCompare(b.name, 'id'));
       document.getElementById('weeklyTableTitle').textContent = `Absensi Harian - Minggu ${activeIdx+1} (${MONTHS[month]} ${year})`;
       document.getElementById('monthlyRecapTitle').textContent = `Rekapitulasi Bulanan - ${MONTHS[month]} ${year}`;
-
-      // Matriks Mingguan + Rekap Mingguan di samping
       const wrap = document.getElementById('weeklyMatrixWrap');
-      if (!list.length) {
-        wrap.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Belum ada atlet.</div>`;
-      } else {
+      if (!list.length) wrap.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Belum ada atlet.</div>`;
+      else {
         const dayHeaders = activeWeek.map(d => `<th class="py-2.5 px-2 text-center border-l border-slate-200 min-w-[48px] ${d.dow===0?'bg-rose-50 text-rose-700':''}"><div class="text-[10px]">${d.name}</div><div class="text-sm font-extrabold">${d.day}</div></th>`).join('');
         const rows = list.map((a, i) => {
           let h=0, iz=0, s=0, al=0;
@@ -1010,675 +941,292 @@
             const st = (state.attendance[d.key] && state.attendance[d.key][a.id]) || '';
             if (st==='H') h++; else if (st==='I') iz++; else if (st==='S') s++; else if (st==='A') al++;
             const cls = st==='H'?'bg-emerald-500 text-white':st==='I'?'bg-sky-500 text-white':st==='S'?'bg-amber-500 text-white':st==='A'?'bg-rose-500 text-white':'bg-slate-100 text-slate-400 border border-dashed border-slate-300';
-            return `<td class="p-1.5 text-center border-l border-slate-100"><button onclick="cycleAttendance('${d.key}','${a.id}')" class="w-9 h-9 mx-auto rounded-lg font-extrabold text-xs flex items-center justify-center cursor-pointer ${cls}">${st||'-'}</button></td>`;
+            return `<td class="p-1.5 text-center border-l border-slate-100"><button onclick="cycleAttendance('${d.key}','${a.id}')" class="w-9 h-9 mx-auto rounded-lg font-extrabold text-xs flex items-center justify-center ${isAdmin?'cursor-pointer':'cursor-default opacity-90'} ${cls}">${st||'-'}</button></td>`;
           }).join('');
-          return `<tr class="hover:bg-slate-50">
-            <td class="py-2 px-3 text-center text-xs text-slate-400">${i+1}</td>
-            <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${esc(a.name)}<div class="text-[11px] font-normal text-slate-500">${esc(a.category)}</div></td>
-            ${cells}
-            <td class="py-2 px-2 text-center font-bold text-emerald-600 bg-emerald-50/40 border-l border-slate-200">${h}</td>
-            <td class="py-2 px-2 text-center font-bold text-sky-600 bg-sky-50/40">${iz}</td>
-            <td class="py-2 px-2 text-center font-bold text-amber-600 bg-amber-50/40">${s}</td>
-            <td class="py-2 px-2 text-center font-bold text-rose-600 bg-rose-50/40">${al}</td>
-          </tr>`;
+          return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 text-center text-xs text-slate-400">${i+1}</td><td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${esc(a.name)}<div class="text-[11px] font-normal text-slate-500">${esc(a.category)}</div></td>${cells}<td class="py-2 px-2 text-center font-bold text-emerald-600 bg-emerald-50/40 border-l border-slate-200">${h}</td><td class="py-2 px-2 text-center font-bold text-sky-600 bg-sky-50/40">${iz}</td><td class="py-2 px-2 text-center font-bold text-amber-600 bg-amber-50/40">${s}</td><td class="py-2 px-2 text-center font-bold text-rose-600 bg-rose-50/40">${al}</td></tr>`;
         }).join('');
-        wrap.innerHTML = `<table class="w-full text-left text-sm border-collapse">
-          <thead class="bg-ocean-50 text-navy-900 text-xs uppercase font-bold border-b border-slate-200">
-            <tr>
-              <th class="py-2.5 px-3 w-10 text-center">No</th>
-              <th class="py-2.5 px-3">Nama Atlet</th>
-              ${dayHeaders}
-              <th class="py-2.5 px-2 text-center bg-emerald-100/70 text-emerald-800 border-l border-slate-200">H</th>
-              <th class="py-2.5 px-2 text-center bg-sky-100/70 text-sky-800">I</th>
-              <th class="py-2.5 px-2 text-center bg-amber-100/70 text-amber-800">S</th>
-              <th class="py-2.5 px-2 text-center bg-rose-100/70 text-rose-800">A</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">${rows}</tbody>
-        </table>`;
+        wrap.innerHTML = `<table class="w-full text-left text-sm border-collapse"><thead class="bg-ocean-50 text-navy-900 text-xs uppercase font-bold border-b border-slate-200"><tr><th class="py-2.5 px-3 w-10 text-center">No</th><th class="py-2.5 px-3">Nama Atlet</th>${dayHeaders}<th class="py-2.5 px-2 text-center bg-emerald-100/70 text-emerald-800 border-l border-slate-200">H</th><th class="py-2.5 px-2 text-center bg-sky-100/70 text-sky-800">I</th><th class="py-2.5 px-2 text-center bg-amber-100/70 text-amber-800">S</th><th class="py-2.5 px-2 text-center bg-rose-100/70 text-rose-800">A</th></tr></thead><tbody class="divide-y divide-slate-100">${rows}</tbody></table>`;
       }
-
-      // Rekap Bulanan
       const allDays = weeks.flat();
-      const mBody = document.getElementById('monthlyRecapTbody');
-      mBody.innerHTML = list.map((a, i) => {
+      document.getElementById('monthlyRecapTbody').innerHTML = list.map((a, i) => {
         let h=0, iz=0, s=0, al=0;
-        allDays.forEach(d => {
-          const st = (state.attendance[d.key] && state.attendance[d.key][a.id]) || '';
-          if (st==='H') h++; else if (st==='I') iz++; else if (st==='S') s++; else if (st==='A') al++;
-        });
-        const total = h+iz+s+al;
-        const pct = total ? Math.round((h/total)*100) : 0;
-        return `<tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4 text-center text-xs text-slate-500">${i+1}</td>
-          <td class="py-2.5 px-4 font-bold text-slate-800">${esc(a.name)}</td>
-          <td class="py-2.5 px-4 text-xs text-slate-500">${esc(a.category)}</td>
-          <td class="py-2.5 px-4 text-center font-bold text-emerald-600">${h}</td>
-          <td class="py-2.5 px-4 text-center font-bold text-sky-600">${iz}</td>
-          <td class="py-2.5 px-4 text-center font-bold text-amber-600">${s}</td>
-          <td class="py-2.5 px-4 text-center font-bold text-rose-600">${al}</td>
-          <td class="py-2.5 px-4 text-center font-bold">${pct}%</td>
-        </tr>`;
+        allDays.forEach(d => { const st = (state.attendance[d.key] && state.attendance[d.key][a.id]) || ''; if (st==='H') h++; else if (st==='I') iz++; else if (st==='S') s++; else if (st==='A') al++; });
+        const total = h+iz+s+al, pct = total ? Math.round((h/total)*100) : 0;
+        return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 text-center text-xs text-slate-500">${i+1}</td><td class="py-2.5 px-4 font-bold text-slate-800">${esc(a.name)}</td><td class="py-2.5 px-4 text-xs text-slate-500">${esc(a.category)}</td><td class="py-2.5 px-4 text-center font-bold text-emerald-600">${h}</td><td class="py-2.5 px-4 text-center font-bold text-sky-600">${iz}</td><td class="py-2.5 px-4 text-center font-bold text-amber-600">${s}</td><td class="py-2.5 px-4 text-center font-bold text-rose-600">${al}</td><td class="py-2.5 px-4 text-center font-bold">${pct}%</td></tr>`;
       }).join('');
       updateStats();
     }
     async function cycleAttendance(dateKey, athleteId) {
+      if (!requireAdmin()) return;
       const seq = ['','H','I','S','A'];
       if (!state.attendance[dateKey]) state.attendance[dateKey] = {};
-      const cur = state.attendance[dateKey][athleteId] || '';
-      const next = seq[(seq.indexOf(cur) + 1) % seq.length];
-      if (!next) delete state.attendance[dateKey][athleteId];
-      else state.attendance[dateKey][athleteId] = next;
-      await persistState();
-      renderAttendance();
+      const next = seq[(seq.indexOf(state.attendance[dateKey][athleteId] || '') + 1) % seq.length];
+      if (!next) delete state.attendance[dateKey][athleteId]; else state.attendance[dateKey][athleteId] = next;
+      await persistState(); renderAttendance();
     }
     function exportAttendanceCSV() {
-      const year = Number(document.getElementById('attYear').value || 2027);
-      const month = Number(document.getElementById('attMonth').value || 0);
-      const allDays = getWeeks(year, month).flat();
+      const year = Number(document.getElementById('attYear').value || 2027), month = Number(document.getElementById('attMonth').value || 0), allDays = getWeeks(year, month).flat();
       let csv = 'No,Nama Atlet,KU,Hadir,Izin,Sakit,Alpha,Persentase\n';
       state.athletes.forEach((a, i) => {
         let h=0, iz=0, s=0, al=0;
-        allDays.forEach(d => {
-          const st = (state.attendance[d.key] && state.attendance[d.key][a.id]) || '';
-          if (st==='H') h++; else if (st==='I') iz++; else if (st==='S') s++; else if (st==='A') al++;
-        });
+        allDays.forEach(d => { const st = (state.attendance[d.key] && state.attendance[d.key][a.id]) || ''; if (st==='H') h++; else if (st==='I') iz++; else if (st==='S') s++; else if (st==='A') al++; });
         const total = h+iz+s+al, pct = total ? Math.round((h/total)*100) : 0;
         csv += `${i+1},"${a.name}","${a.category}",${h},${iz},${s},${al},${pct}%\n`;
       });
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      const a = document.createElement('a'); a.href = url; a.download = `Rekap_Absensi_TBA_${MONTHS[month]}_${year}.csv`; a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV rekap bulanan berhasil diunduh.');
+      const a = document.createElement('a'); a.href = url; a.download = `Rekap_Absensi_TBA_${MONTHS[month]}_${year}.csv`; a.click(); URL.revokeObjectURL(url);
     }
 
-    // ---------- TAB 3: COMPETITIONS & BEST TIME ----------
-    function updateStyleOptions() {
-      const branch = document.getElementById('compBranch').value;
-      const sSel = document.getElementById('compStyle');
-      sSel.innerHTML = STYLES[branch].map(s => `<option value="${s}">${s}</option>`).join('');
-      updateDistanceOptions();
-    }
+    function updateStyleOptions() { const b = document.getElementById('compBranch').value; document.getElementById('compStyle').innerHTML = STYLES[b].map(s => `<option value="${s}">${s}</option>`).join(''); updateDistanceOptions(); }
     function updateDistanceOptions() {
-      const branch = document.getElementById('compBranch').value;
-      const style = document.getElementById('compStyle').value;
-      const dSel = document.getElementById('compDistance');
-      if (branch === 'Selam' && style === 'Apnea') {
-        dSel.innerHTML = `<option value="50m">50m</option>`;
-        dSel.disabled = true;
-      } else {
-        dSel.disabled = false;
-        dSel.innerHTML = DISTANCES[branch].map(d => `<option value="${d}">${d}${d==='3000m'?' (Selam Laut)':''}</option>`).join('');
-      }
+      const b = document.getElementById('compBranch').value, s = document.getElementById('compStyle').value, d = document.getElementById('compDistance');
+      if (b === 'Selam' && s === 'Apnea') { d.innerHTML = `<option value="50m">50m</option>`; d.disabled = true; }
+      else { d.disabled = false; d.innerHTML = DISTANCES[b].map(x => `<option value="${x}">${x}</option>`).join(''); }
     }
     function populateCompDropdowns() {
-      const sorted = [...state.athletes].sort((a,b) => a.name.localeCompare(b.name,'id'));
-      const f = document.getElementById('filterCompAthlete');
-      const prev = f.value || 'ALL';
+      const sorted = [...state.athletes].sort((a,b) => a.name.localeCompare(b.name,'id')), f = document.getElementById('filterCompAthlete'), prev = f.value || 'ALL';
       f.innerHTML = `<option value="ALL">Semua Atlet</option>` + sorted.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
       f.value = (prev === 'ALL' || sorted.some(a => a.id === prev)) ? prev : 'ALL';
-      const c = document.getElementById('compAthlete');
-      c.innerHTML = sorted.map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.category)})</option>`).join('');
+      document.getElementById('compAthlete').innerHTML = sorted.map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.category)})</option>`).join('');
     }
     function openCompModal(id = null) {
-      populateCompDropdowns();
-      document.getElementById('compId').value = id || '';
+      if (!requireAdmin()) return;
+      populateCompDropdowns(); document.getElementById('compId').value = id || '';
       document.getElementById('compModalTitle').textContent = id ? 'Edit Event Lomba' : 'Tambah Event Lomba & Best Time';
       if (id) {
-        const rec = state.competitions.find(x => x.id === id);
-        if (!rec) return;
-        document.getElementById('compAthlete').value = rec.athleteId;
-        document.getElementById('compDate').value = rec.date;
-        document.getElementById('compEvent').value = rec.event;
-        document.getElementById('compPlace').value = rec.place;
-        document.getElementById('compBranch').value = rec.branch;
-        updateStyleOptions();
-        document.getElementById('compStyle').value = rec.style;
-        updateDistanceOptions();
-        document.getElementById('compDistance').value = rec.distance;
-        document.getElementById('compTime').value = rec.time;
-        document.getElementById('compAch').value = rec.achievement || '';
+        const r = state.competitions.find(x => x.id === id); if (!r) return;
+        compAthlete.value = r.athleteId; compDate.value = r.date; compEvent.value = r.event; compPlace.value = r.place;
+        compBranch.value = r.branch; updateStyleOptions(); compStyle.value = r.style; updateDistanceOptions(); compDistance.value = r.distance;
+        compTime.value = r.time; compAch.value = r.achievement || '';
       } else {
-        document.getElementById('compDate').value = new Date().toISOString().slice(0,10);
-        document.getElementById('compEvent').value = '';
-        document.getElementById('compPlace').value = '';
-        document.getElementById('compBranch').value = 'Renang';
-        updateStyleOptions();
-        document.getElementById('compTime').value = '';
-        document.getElementById('compAch').value = '';
+        compDate.value = new Date().toISOString().slice(0,10); compEvent.value = ''; compPlace.value = '';
+        compBranch.value = 'Renang'; updateStyleOptions(); compTime.value = ''; compAch.value = '';
       }
       openModal('compModal');
     }
     async function saveCompForm(e) {
-      e.preventDefault();
+      e.preventDefault(); if (!requireAdmin()) return;
       const id = document.getElementById('compId').value;
-      const rec = {
-        id: id || uid(),
-        athleteId: document.getElementById('compAthlete').value,
-        date: document.getElementById('compDate').value,
-        event: document.getElementById('compEvent').value.trim(),
-        place: document.getElementById('compPlace').value.trim(),
-        branch: document.getElementById('compBranch').value,
-        style: document.getElementById('compStyle').value,
-        distance: document.getElementById('compDistance').value,
-        time: document.getElementById('compTime').value.trim(),
-        achievement: document.getElementById('compAch').value.trim()
-      };
-      if (id) {
-        const idx = state.competitions.findIndex(x => x.id === id);
-        if (idx !== -1) state.competitions[idx] = rec;
-      } else {
-        state.competitions.push(rec);
-      }
-      await persistState();
-      closeModal('compModal');
-      renderCompetitions();
-      showToast('Data lomba berhasil disimpan.');
+      const rec = { id: id || uid(), athleteId: compAthlete.value, date: compDate.value, event: compEvent.value.trim(), place: compPlace.value.trim(), branch: compBranch.value, style: compStyle.value, distance: compDistance.value, time: compTime.value.trim(), achievement: compAch.value.trim() };
+      if (id) { const idx = state.competitions.findIndex(x => x.id === id); if (idx !== -1) state.competitions[idx] = rec; } else state.competitions.push(rec);
+      await persistState(); closeModal('compModal'); renderCompetitions(); showToast('Data lomba disimpan.');
     }
-    async function deleteComp(id) {
-      state.competitions = state.competitions.filter(x => x.id !== id);
-      await persistState();
-      renderCompetitions();
-      showToast('Catatan lomba dihapus.');
-    }
+    async function deleteComp(id) { if (!requireAdmin()) return; state.competitions = state.competitions.filter(x => x.id !== id); await persistState(); renderCompetitions(); }
     function renderCompetitions() {
       populateCompDropdowns();
-      const athFilter = document.getElementById('filterCompAthlete').value;
-      const brFilter = document.getElementById('filterCompBranch').value;
-
-      // Hitung perbandingan otomatis dengan event sebelumnya (atlet + cabang + gaya + jarak sama)
-      const byKey = {};
+      const athFilter = filterCompAthlete.value, brFilter = filterCompBranch.value, byKey = {};
       [...state.competitions].sort((a,b) => (a.date || '').localeCompare(b.date || '')).forEach(rec => {
-        const key = `${rec.athleteId}|${rec.branch}|${rec.style}|${rec.distance}`;
-        if (!byKey[key]) byKey[key] = [];
-        byKey[key].push(rec);
+        const k = `${rec.athleteId}|${rec.branch}|${rec.style}|${rec.distance}`; (byKey[k] ||= []).push(rec);
       });
       const compareMap = {};
-      Object.values(byKey).forEach(arr => {
-        arr.forEach((rec, idx) => {
-          if (idx > 0) {
-            const prev = arr[idx - 1];
-            const tCur = parseTimeToSeconds(rec.time);
-            const tPrev = parseTimeToSeconds(prev.time);
-            if (!isNaN(tCur) && !isNaN(tPrev)) {
-              if (tCur < tPrev) compareMap[rec.id] = { status: 'improved', prevTime: prev.time };
-              else if (tCur > tPrev) compareMap[rec.id] = { status: 'slower', prevTime: prev.time };
-              else compareMap[rec.id] = { status: 'same', prevTime: prev.time };
-            }
-          }
-        });
-      });
-
-      const list = state.competitions.filter(c => {
-        if (athFilter !== 'ALL' && c.athleteId !== athFilter) return false;
-        if (brFilter !== 'ALL' && c.branch !== brFilter) return false;
-        return true;
-      }).sort((a,b) => (b.date || '').localeCompare(a.date || ''));
-
-      const tbody = document.getElementById('compTbody');
-      const empty = document.getElementById('compEmpty');
-      if (!list.length) {
-        tbody.innerHTML = ''; empty.classList.remove('hidden');
-      } else {
+      Object.values(byKey).forEach(arr => arr.forEach((rec, idx) => {
+        if (idx > 0) {
+          const tCur = parseTimeToSeconds(rec.time), tPrev = parseTimeToSeconds(arr[idx-1].time);
+          if (!isNaN(tCur) && !isNaN(tPrev)) compareMap[rec.id] = { status: tCur < tPrev ? 'improved' : tCur > tPrev ? 'slower' : 'same', prevTime: arr[idx-1].time };
+        }
+      }));
+      const list = state.competitions.filter(c => (athFilter === 'ALL' || c.athleteId === athFilter) && (brFilter === 'ALL' || c.branch === brFilter)).sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+      const tbody = document.getElementById('compTbody'), empty = document.getElementById('compEmpty');
+      if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); }
+      else {
         empty.classList.add('hidden');
         tbody.innerHTML = list.map((c, i) => {
-          const ath = state.athletes.find(a => a.id === c.athleteId);
-          const cmp = compareMap[c.id];
-          let timeBadge = `<span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200">${esc(c.time)}</span>`;
-          if (cmp && cmp.status === 'improved') {
-            timeBadge = `<span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300">▲ ${esc(c.time)} (Membaik)</span>
-                         <div class="text-[11px] text-emerald-700 mt-0.5">Sebelumnya: <span class="font-mono font-semibold">${esc(cmp.prevTime)}</span></div>`;
-          } else if (cmp && cmp.status === 'slower') {
-            timeBadge = `<span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300">▼ ${esc(c.time)} (Menurun)</span>
-                         <div class="text-[11px] text-rose-700 mt-0.5">Sebelumnya: <span class="font-mono font-semibold">${esc(cmp.prevTime)}</span></div>`;
-          }
-          return `<tr class="hover:bg-ocean-50/30">
-            <td class="py-3 px-4 text-center text-xs text-slate-500">${i+1}</td>
-            <td class="py-3 px-4 font-bold text-slate-800">${esc(ath ? ath.name : 'Atlet Non-Aktif')}</td>
-            <td class="py-3 px-4"><div class="font-bold text-navy-900">${esc(c.event)}</div><div class="text-xs text-slate-500">${esc(c.place)} &bull; ${formatIndoDate(c.date)}</div></td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${c.branch==='Selam'?'bg-purple-100 text-purple-800':'bg-sky-100 text-sky-800'}">${esc(c.branch)}</span><div class="text-xs font-semibold text-slate-700 mt-1">${esc(c.style)} &bull; ${esc(c.distance)}</div></td>
-            <td class="py-3 px-4">${timeBadge}</td>
-            <td class="py-3 px-4 text-xs font-semibold text-amber-800">${esc(c.achievement || '-')}</td>
-            <td class="py-3 px-4 text-center no-print">
-              <button onclick="openCompModal('${c.id}')" class="px-2 py-1 text-xs font-semibold text-ocean-700 hover:bg-ocean-50 rounded cursor-pointer">Edit</button>
-              <button onclick="deleteComp('${c.id}')" class="px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded cursor-pointer">Hapus</button>
-            </td>
-          </tr>`;
+          const ath = state.athletes.find(a => a.id === c.athleteId), cmp = compareMap[c.id];
+          let timeBadge = `<span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-slate-100 border">${esc(c.time)}</span>`;
+          if (cmp?.status === 'improved') timeBadge = `<span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">▲ ${esc(c.time)}</span><div class="text-[11px] text-emerald-700">Sebelumnya: ${esc(cmp.prevTime)}</div>`;
+          else if (cmp?.status === 'slower') timeBadge = `<span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">▼ ${esc(c.time)}</span><div class="text-[11px] text-rose-700">Sebelumnya: ${esc(cmp.prevTime)}</div>`;
+          return `<tr><td class="py-3 px-4 text-center text-xs text-slate-500">${i+1}</td><td class="py-3 px-4 font-bold">${esc(ath?.name || 'Atlet')}</td><td class="py-3 px-4"><div class="font-bold text-navy-900">${esc(c.event)}</div><div class="text-xs text-slate-500">${esc(c.place)} &bull; ${formatIndoDate(c.date)}</div></td><td class="py-3 px-4"><span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${c.branch==='Selam'?'bg-purple-100 text-purple-800':'bg-sky-100 text-sky-800'}">${esc(c.branch)}</span><div class="text-xs font-semibold mt-1">${esc(c.style)} &bull; ${esc(c.distance)}</div></td><td class="py-3 px-4">${timeBadge}</td><td class="py-3 px-4 text-xs font-semibold text-amber-800">${esc(c.achievement || '-')}</td><td class="py-3 px-4 text-center no-print">${isAdmin ? `<button onclick="openCompModal('${c.id}')" class="px-2 py-1 text-xs font-semibold text-ocean-700 cursor-pointer">Edit</button><button onclick="deleteComp('${c.id}')" class="px-2 py-1 text-xs font-semibold text-rose-600 cursor-pointer">Hapus</button>` : '<span class="text-xs text-slate-400">-</span>'}</td></tr>`;
         }).join('');
       }
-
-      syncRecapSelectors();
-      renderQuarterlyRecap();
-      renderSemesterReport();
+      syncRecapSelectors(); renderQuarterlyRecap(); renderSemesterReport();
     }
 
     function syncRecapSelectors() {
       const sorted = [...state.athletes].sort((a,b) => a.name.localeCompare(b.name,'id'));
       const years = [...new Set([...state.years, ...state.competitions.map(c => Number((c.date||'').slice(0,4))).filter(Boolean)])].sort();
-      ['qtrYear','semYear'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const prev = el.value;
-        el.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-        el.value = years.includes(Number(prev)) ? prev : String(years[0] || 2027);
-      });
-      const qAth = document.getElementById('qtrAthlete');
-      if (qAth) {
-        const prev = qAth.value || 'ALL';
-        qAth.innerHTML = `<option value="ALL">Semua Atlet</option>` + sorted.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
-        qAth.value = (prev === 'ALL' || sorted.some(a => a.id === prev)) ? prev : 'ALL';
-      }
-      const sAth = document.getElementById('semAthlete');
-      if (sAth) {
-        const prev = sAth.value || 'ALL';
-        sAth.innerHTML = `<option value="ALL">Semua Atlet (Rapor)</option>` + sorted.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
-        sAth.value = (prev === 'ALL' || sorted.some(a => a.id === prev)) ? prev : 'ALL';
-      }
+      ['qtrYear','semYear'].forEach(id => { const el = document.getElementById(id); if (!el) return; const prev = el.value; el.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join(''); el.value = years.includes(Number(prev)) ? prev : String(years[0] || 2027); });
+      ['qtrAthlete','semAthlete'].forEach((id, idx) => { const el = document.getElementById(id); if (!el) return; const prev = el.value || 'ALL'; el.innerHTML = `<option value="ALL">${idx===0?'Semua Atlet':'Semua Atlet (Rapor)'}</option>` + sorted.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join(''); el.value = (prev === 'ALL' || sorted.some(a => a.id === prev)) ? prev : 'ALL'; });
     }
-
     function classifyThreeEvents(events) {
-      if (events.length < 2) return { status: 'consistent', label: 'Data Awal (Belum 3 Event)', badge: 'bg-slate-100 text-slate-700' };
-      const last3 = events.slice(-3);
-      const secs = last3.map(e => parseTimeToSeconds(e.time)).filter(n => !isNaN(n));
-      if (secs.length < 2) return { status: 'fluctuating', label: 'Format Waktu Tidak Valid', badge: 'bg-amber-100 text-amber-800' };
+      if (events.length < 2) return { status: 'consistent', label: 'Data Awal', badge: 'bg-slate-100 text-slate-700' };
+      const secs = events.slice(-3).map(e => parseTimeToSeconds(e.time)).filter(n => !isNaN(n));
       let allSlower = true, allFasterOrSame = true, hasChange = false;
-      for (let i = 1; i < secs.length; i++) {
-        if (secs[i] > secs[i-1]) { allFasterOrSame = false; hasChange = true; }
-        else if (secs[i] < secs[i-1]) { allSlower = false; hasChange = true; }
-        else { allSlower = false; }
-      }
+      for (let i = 1; i < secs.length; i++) { if (secs[i] > secs[i-1]) { allFasterOrSame = false; hasChange = true; } else if (secs[i] < secs[i-1]) { allSlower = false; hasChange = true; } else allSlower = false; }
       if (allSlower && hasChange) return { status: 'declining', label: 'Turun Berturut-turut', badge: 'bg-rose-100 text-rose-800' };
       if (allFasterOrSame) return { status: 'consistent', label: 'Selalu Konsisten / Membaik', badge: 'bg-emerald-100 text-emerald-800' };
-      return { status: 'fluctuating', label: 'Naik Turun (Tidak Konsisten)', badge: 'bg-amber-100 text-amber-800' };
+      return { status: 'fluctuating', label: 'Naik Turun', badge: 'bg-amber-100 text-amber-800' };
     }
-
     function renderQuarterlyRecap() {
-      const year = Number(document.getElementById('qtrYear').value || 2027);
-      const qtr = document.getElementById('qtrPeriod').value || 'Q1';
-      const brFilter = document.getElementById('qtrBranch').value || 'ALL';
-      const athFilter = document.getElementById('qtrAthlete').value || 'ALL';
-      const qMonths = { Q1:[1,2,3], Q2:[4,5,6], Q3:[7,8,9], Q4:[10,11,12] }[qtr];
-
-      const groups = {};
+      const year = Number(qtrYear.value || 2027), qtr = qtrPeriod.value || 'Q1', br = qtrBranch.value || 'ALL', ath = qtrAthlete.value || 'ALL';
+      const qMonths = { Q1:[1,2,3], Q2:[4,5,6], Q3:[7,8,9], Q4:[10,11,12] }[qtr], groups = {};
       state.competitions.forEach(c => {
-        if (!c.date) return;
-        const [y, m] = c.date.split('-').map(Number);
-        if (y !== year || !qMonths.includes(m)) return;
-        if (brFilter !== 'ALL' && c.branch !== brFilter) return;
-        if (athFilter !== 'ALL' && c.athleteId !== athFilter) return;
-        const key = `${c.athleteId}|${c.branch}|${c.style}|${c.distance}`;
-        if (!groups[key]) groups[key] = { athleteId: c.athleteId, branch: c.branch, style: c.style, distance: c.distance, events: [] };
-        groups[key].events.push(c);
+        if (!c.date) return; const [y, m] = c.date.split('-').map(Number);
+        if (y !== year || !qMonths.includes(m) || (br !== 'ALL' && c.branch !== br) || (ath !== 'ALL' && c.athleteId !== ath)) return;
+        const k = `${c.athleteId}|${c.branch}|${c.style}|${c.distance}`;
+        (groups[k] ||= { athleteId: c.athleteId, branch: c.branch, style: c.style, distance: c.distance, events: [] }).events.push(c);
       });
-
-      const rows = Object.values(groups).map(g => {
-        g.events.sort((a,b) => a.date.localeCompare(b.date));
-        const last3 = g.events.slice(-3);
-        const tFirst = parseTimeToSeconds(last3[0]?.time);
-        const tLast = parseTimeToSeconds(last3[last3.length - 1]?.time);
-        const delta = (last3.length >= 2 && !isNaN(tFirst) && !isNaN(tLast)) ? (tLast - tFirst) : null;
-        return { ...g, last3, delta, cls: classifyThreeEvents(last3) };
-      });
-
-      const dec = rows.filter(r => r.cls.status === 'declining');
-      const fluc = rows.filter(r => r.cls.status === 'fluctuating');
-      const cons = rows.filter(r => r.cls.status === 'consistent');
-
-      document.getElementById('qtrDecliningCount').textContent = dec.length;
-      document.getElementById('qtrFluctuatingCount').textContent = fluc.length;
-      document.getElementById('qtrConsistentCount').textContent = cons.length;
-
-      const fmtSummary = (arr, emptyMsg) => arr.length
-        ? arr.map(r => {
-            const ath = state.athletes.find(a => a.id === r.athleteId);
-            return `<div>• <b>${esc(ath ? ath.name : '-')}</b> (${esc(r.style)} ${esc(r.distance)})</div>`;
-          }).join('')
-        : `<div class="opacity-70">${emptyMsg}</div>`;
-
-      document.getElementById('qtrDecliningList').innerHTML = fmtSummary(dec, 'Tidak ada atlet turun berturut-turut.');
-      document.getElementById('qtrFluctuatingList').innerHTML = fmtSummary(fluc, 'Tidak ada atlet naik turun.');
-      document.getElementById('qtrConsistentList').innerHTML = fmtSummary(cons, 'Belum ada data konsisten.');
-
-      const tbody = document.getElementById('quarterlyTbody');
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada event lomba pada ${qtr} ${year}. Klik <b>Muat Data Contoh 3 Event</b> untuk melihat simulasi.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(r => {
-        const ath = state.athletes.find(a => a.id === r.athleteId);
-        const times = r.last3.map(e => `<span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded border border-slate-200">${esc(e.time)}</span>`).join(' &rarr; ');
-        let deltaHtml = '<span class="text-slate-400 text-xs">-</span>';
-        if (r.delta !== null) {
-          if (r.delta < 0) deltaHtml = `<span class="text-emerald-700 font-bold text-xs">${r.delta.toFixed(2)}s</span>`;
-          else if (r.delta > 0) deltaHtml = `<span class="text-rose-700 font-bold text-xs">+${r.delta.toFixed(2)}s</span>`;
-          else deltaHtml = `<span class="text-slate-600 font-semibold text-xs">0.00s</span>`;
-        }
-        return `<tr>
-          <td class="py-2.5 px-4 font-bold text-slate-800">${esc(ath ? ath.name : '-')}</td>
-          <td class="py-2.5 px-4 text-xs font-semibold">${esc(r.branch)} &bull; ${esc(r.style)} &bull; ${esc(r.distance)}</td>
-          <td class="py-2.5 px-4">${times}</td>
-          <td class="py-2.5 px-4 text-center">${deltaHtml}</td>
-          <td class="py-2.5 px-4"><span class="px-2.5 py-1 text-xs font-bold rounded-full ${r.cls.badge}">${r.cls.label}</span></td>
-        </tr>`;
-      }).join('');
+      const rows = Object.values(groups).map(g => { g.events.sort((a,b) => a.date.localeCompare(b.date)); const last3 = g.events.slice(-3); const t1 = parseTimeToSeconds(last3[0]?.time), t3 = parseTimeToSeconds(last3[last3.length-1]?.time); return { ...g, last3, delta: (last3.length >= 2 && !isNaN(t1) && !isNaN(t3)) ? t3 - t1 : null, cls: classifyThreeEvents(last3) }; });
+      const dec = rows.filter(r => r.cls.status === 'declining'), fluc = rows.filter(r => r.cls.status === 'fluctuating'), cons = rows.filter(r => r.cls.status === 'consistent');
+      qtrDecliningCount.textContent = dec.length; qtrFluctuatingCount.textContent = fluc.length; qtrConsistentCount.textContent = cons.length;
+      const fmt = (arr, msg) => arr.length ? arr.map(r => `<div>• <b>${esc(state.athletes.find(a=>a.id===r.athleteId)?.name || '-')}</b> (${esc(r.style)} ${esc(r.distance)})</div>`).join('') : `<div class="opacity-70">${msg}</div>`;
+      qtrDecliningList.innerHTML = fmt(dec, 'Kosong.'); qtrFluctuatingList.innerHTML = fmt(fluc, 'Kosong.'); qtrConsistentList.innerHTML = fmt(cons, 'Kosong.');
+      quarterlyTbody.innerHTML = rows.length ? rows.map(r => `<tr><td class="py-2.5 px-4 font-bold">${esc(state.athletes.find(a=>a.id===r.athleteId)?.name || '-')}</td><td class="py-2.5 px-4 text-xs font-semibold">${esc(r.branch)} &bull; ${esc(r.style)} &bull; ${esc(r.distance)}</td><td class="py-2.5 px-4">${r.last3.map(e=>`<span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded border">${esc(e.time)}</span>`).join(' &rarr; ')}</td><td class="py-2.5 px-4 text-center text-xs font-bold">${r.delta===null?'-':(r.delta<0?`<span class="text-emerald-700">${r.delta.toFixed(2)}s</span>`:`<span class="text-rose-700">+${r.delta.toFixed(2)}s</span>`)}</td><td class="py-2.5 px-4"><span class="px-2.5 py-1 text-xs font-bold rounded-full ${r.cls.badge}">${r.cls.label}</span></td></tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada event pada ${qtr} ${year}.</td></tr>`;
     }
-
     function getAttendanceRate(athleteId, year, months) {
       let total = 0, hadir = 0;
-      Object.entries(state.attendance).forEach(([key, map]) => {
-        const [y, m] = key.split('-').map(Number);
-        if (y === year && months.includes(m) && map && map[athleteId]) {
-          total++;
-          if (map[athleteId] === 'H') hadir++;
-        }
-      });
+      Object.entries(state.attendance).forEach(([k, map]) => { const [y, m] = k.split('-').map(Number); if (y === year && months.includes(m) && map?.[athleteId]) { total++; if (map[athleteId] === 'H') hadir++; } });
       return total ? Math.round((hadir / total) * 100) : null;
     }
-
     function renderSemesterReport() {
-      const year = Number(document.getElementById('semYear').value || 2027);
-      const half = document.getElementById('semHalf').value || 'S1';
-      const athFilter = document.getElementById('semAthlete').value || 'ALL';
-      const curMonths = half === 'S1' ? [1,2,3,4,5,6] : [7,8,9,10,11,12];
-      const prevYear = half === 'S1' ? year - 1 : year;
-      const prevMonths = half === 'S1' ? [7,8,9,10,11,12] : [1,2,3,4,5,6];
-
-      const list = state.athletes
-        .filter(a => athFilter === 'ALL' || a.id === athFilter)
-        .sort((a,b) => a.name.localeCompare(b.name,'id'));
-
-      const tbody = document.getElementById('semesterTbody');
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Belum ada data atlet.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map(a => {
-        const curEv = state.competitions.filter(c => {
-          if (c.athleteId !== a.id || !c.date) return false;
-          const [y, m] = c.date.split('-').map(Number);
-          return y === year && curMonths.includes(m);
-        });
-        const prevEv = state.competitions.filter(c => {
-          if (c.athleteId !== a.id || !c.date) return false;
-          const [y, m] = c.date.split('-').map(Number);
-          return y === prevYear && prevMonths.includes(m);
-        });
-
-        let bestLabel = '-';
-        let deltaLabel = '<span class="text-slate-400">-</span>';
-        let autoGrade = 'C - Cukup';
-
-        if (curEv.length) {
-          const sortedCur = [...curEv].sort((x,y) => (parseTimeToSeconds(x.time)||9e9) - (parseTimeToSeconds(y.time)||9e9));
-          const best = sortedCur[0];
-          bestLabel = `<span class="font-mono font-bold text-navy-900">${esc(best.time)}</span> <span class="text-xs text-slate-500">(${esc(best.style)} ${esc(best.distance)})</span>`;
-          const samePrev = prevEv.filter(p => p.branch===best.branch && p.style===best.style && p.distance===best.distance);
-          if (samePrev.length) {
-            const pBest = [...samePrev].sort((x,y) => (parseTimeToSeconds(x.time)||9e9) - (parseTimeToSeconds(y.time)||9e9))[0];
-            const diff = parseTimeToSeconds(best.time) - parseTimeToSeconds(pBest.time);
-            if (!isNaN(diff)) {
-              if (diff < 0) {
-                deltaLabel = `<span class="text-emerald-700 font-bold">▲ Lebih cepat (${diff.toFixed(2)}s)</span>`;
-                autoGrade = 'A - Sangat Baik';
-              } else if (diff > 0) {
-                deltaLabel = `<span class="text-rose-700 font-bold">▼ Lebih lambat (+${diff.toFixed(2)}s)</span>`;
-                autoGrade = 'C - Perlu Pembinaan';
-              } else {
-                deltaLabel = `<span class="text-slate-600 font-semibold">Stabil (0.00s)</span>`;
-                autoGrade = 'B - Baik';
-              }
-            }
-          } else {
-            autoGrade = 'B - Baik';
-          }
-        }
-
-        const attRate = getAttendanceRate(a.id, year, curMonths);
-        const key = `${a.id}|${year}|${half}`;
-        const savedGrade = state.reportOverrides[key] || autoGrade;
+      const year = Number(semYear.value || 2027), half = semHalf.value || 'S1', ath = semAthlete.value || 'ALL', curMonths = half === 'S1' ? [1,2,3,4,5,6] : [7,8,9,10,11,12];
+      const list = state.athletes.filter(a => ath === 'ALL' || a.id === ath).sort((a,b) => a.name.localeCompare(b.name,'id'));
+      semesterTbody.innerHTML = list.map(a => {
+        const curEv = state.competitions.filter(c => { if (c.athleteId !== a.id || !c.date) return false; const [y, m] = c.date.split('-').map(Number); return y === year && curMonths.includes(m); });
+        const best = curEv.length ? [...curEv].sort((x,y) => (parseTimeToSeconds(x.time)||9e9) - (parseTimeToSeconds(y.time)||9e9))[0] : null;
+        const attRate = getAttendanceRate(a.id, year, curMonths), key = `${a.id}|${year}|${half}`, saved = state.reportOverrides[key] || (best ? 'B - Baik' : 'C - Cukup');
         const grades = ['A - Sangat Baik','B - Baik','C - Cukup','C - Perlu Pembinaan','D - Evaluasi'];
-
-        return `<tr>
-          <td class="py-3 px-4 font-bold text-slate-800">${esc(a.name)} <span class="text-xs font-normal text-slate-500">(${esc(a.category)})</span></td>
-          <td class="py-3 px-4 text-center font-bold">${curEv.length}</td>
-          <td class="py-3 px-4 text-xs">${bestLabel}</td>
-          <td class="py-3 px-4 text-xs">${deltaLabel}</td>
-          <td class="py-3 px-4 text-center font-bold">${attRate !== null ? attRate + '%' : '-'}</td>
-          <td class="py-3 px-4">
-            <select onchange="setReportOverride('${a.id}',${year},'${half}',this.value)" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-300 bg-white">
-              ${grades.map(g => `<option value="${g}" ${savedGrade===g?'selected':''}>${g}</option>`).join('')}
-            </select>
-          </td>
-        </tr>`;
+        return `<tr><td class="py-3 px-4 font-bold">${esc(a.name)} <span class="text-xs font-normal text-slate-500">(${esc(a.category)})</span></td><td class="py-3 px-4 text-center font-bold">${curEv.length}</td><td class="py-3 px-4 text-xs">${best ? `<span class="font-mono font-bold">${esc(best.time)}</span> (${esc(best.style)} ${esc(best.distance)})` : '-'}</td><td class="py-3 px-4 text-xs text-slate-400">-</td><td class="py-3 px-4 text-center font-bold">${attRate !== null ? attRate + '%' : '-'}</td><td class="py-3 px-4">${isAdmin ? `<select onchange="setReportOverride('${a.id}',${year},'${half}',this.value)" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border bg-white">${grades.map(g=>`<option value="${g}" ${saved===g?'selected':''}>${g}</option>`).join('')}</select>` : `<span class="text-xs font-bold">${esc(saved)}</span>`}</td></tr>`;
       }).join('');
     }
+    async function setReportOverride(athleteId, year, half, value) { if (!requireAdmin()) return; state.reportOverrides[`${athleteId}|${year}|${half}`] = value; await persistState(); showToast('Predikat rapor disimpan.'); }
+    function printSemester(mode) { const sel = semAthlete; if (mode === 'single' && sel.value === 'ALL' && state.athletes.length) { sel.value = state.athletes[0].id; renderSemesterReport(); } else if (mode === 'all') { sel.value = 'ALL'; renderSemesterReport(); } printSection('semester'); }
+    function printSection(type) { printSubtitle.textContent = `Laporan ${type} - Tirta Buana Agung`; window.print(); }
 
-    async function setReportOverride(athleteId, year, half, value) {
-      state.reportOverrides[`${athleteId}|${year}|${half}`] = value;
-      await persistState();
-      showToast('Predikat rapor atlet diperbarui.');
-    }
-
-    function printSemester(mode) {
-      const sel = document.getElementById('semAthlete');
-      if (mode === 'single' && sel.value === 'ALL' && state.athletes.length) {
-        sel.value = state.athletes[0].id;
-        renderSemesterReport();
-      } else if (mode === 'all') {
-        sel.value = 'ALL';
-        renderSemesterReport();
-      }
-      printSection('semester');
-    }
-
-    // ---------- Print ----------
-    function printSection(type) {
-      const sub = document.getElementById('printSubtitle');
-      if (type === 'attendance') {
-        const y = document.getElementById('attYear').value;
-        const m = MONTHS[Number(document.getElementById('attMonth').value)];
-        sub.textContent = `Laporan Rekapitulasi Absensi Bulanan - ${m} ${y}`;
-      } else if (type === 'quarterly') {
-        sub.textContent = `Rekap Triwulanan (3 Bulan / 3 Event Nomor Sama) - ${document.getElementById('qtrPeriod').value} ${document.getElementById('qtrYear').value}`;
-      } else if (type === 'semester') {
-        const athSel = document.getElementById('semAthlete');
-        const label = athSel.options[athSel.selectedIndex]?.text || 'Semua Atlet';
-        sub.textContent = `Rapor Semesteran Best Time - ${document.getElementById('semHalf').value} ${document.getElementById('semYear').value} (${label})`;
-      } else {
-        const sel = document.getElementById('filterCompAthlete');
-        const label = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Semua Atlet';
-        sub.textContent = `Laporan Personal Best Time - ${label}`;
-      }
-      window.print();
-    }
-
-    // ---------- TAB 4: JADWAL LATIHAN & REMINDER ----------
     function renderSchedules() {
-      const grid = document.getElementById('scheduleGrid');
-      const empty = document.getElementById('scheduleEmpty');
-      if (!grid || !empty) return;
       const list = [...state.schedules].sort((a,b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
-      if (!list.length) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-      grid.innerHTML = list.map(s => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-ocean-50 text-ocean-700 border border-ocean-200">${esc(s.start)} - ${esc(s.end)}</span>
-              <span class="text-[11px] font-semibold text-slate-500">${esc(s.date)}</span>
-            </div>
-            <h4 class="text-base font-extrabold text-navy-900 mt-2">${esc(s.place)}</h4>
-            <p class="text-xs text-slate-600 mt-0.5">${formatIndoDate(s.date)}</p>
-            ${s.note ? `<p class="text-xs text-slate-500 mt-2 bg-slate-50 p-2 rounded-lg border border-slate-100">${esc(s.note)}</p>` : ''}
-          </div>
-          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-            <button onclick="openScheduleModal('${s.id}')" class="px-3 py-1 text-xs font-semibold text-ocean-700 hover:bg-ocean-50 rounded-lg cursor-pointer">Edit</button>
-            <button onclick="deleteSchedule('${s.id}')" class="px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer">Hapus</button>
-          </div>
-        </div>
-      `).join('');
+      scheduleEmpty.classList.toggle('hidden', list.length > 0);
+      scheduleGrid.innerHTML = list.map(s => `<div class="bg-white rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3"><div><div class="flex items-center justify-between"><span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-ocean-50 text-ocean-700">${esc(s.start)} - ${esc(s.end)}</span><span class="text-[11px] text-slate-500">${esc(s.date)}</span></div><h4 class="text-base font-extrabold text-navy-900 mt-2">${esc(s.place)}</h4><p class="text-xs text-slate-600">${formatIndoDate(s.date)}</p>${s.note?`<p class="text-xs text-slate-500 mt-2 bg-slate-50 p-2 rounded-lg">${esc(s.note)}</p>`:''}</div>${isAdmin?`<div class="flex justify-end gap-2 pt-2 border-t"><button onclick="openScheduleModal('${s.id}')" class="px-3 py-1 text-xs font-semibold text-ocean-700 cursor-pointer">Edit</button><button onclick="deleteSchedule('${s.id}')" class="px-3 py-1 text-xs font-semibold text-rose-600 cursor-pointer">Hapus</button></div>`:''}</div>`).join('');
     }
     function openScheduleModal(id = null) {
-      document.getElementById('schId').value = id || '';
-      document.getElementById('scheduleModalTitle').textContent = id ? 'Edit Sesi Latihan' : 'Tambah Sesi Latihan';
-      if (id) {
-        const s = state.schedules.find(x => x.id === id);
-        if (!s) return;
-        document.getElementById('schDate').value = s.date;
-        document.getElementById('schStart').value = s.start;
-        document.getElementById('schEnd').value = s.end;
-        document.getElementById('schPlace').value = s.place;
-        document.getElementById('schNote').value = s.note || '';
-      } else {
-        document.getElementById('schDate').value = new Date().toISOString().slice(0,10);
-        document.getElementById('schStart').value = '15:30';
-        document.getElementById('schEnd').value = '17:30';
-        document.getElementById('schPlace').value = 'Kolam Renang A';
-        document.getElementById('schNote').value = '';
-      }
+      if (!requireAdmin()) return; schId.value = id || ''; scheduleModalTitle.textContent = id ? 'Edit Sesi Latihan' : 'Tambah Sesi Latihan';
+      if (id) { const s = state.schedules.find(x => x.id === id); if (!s) return; schDate.value = s.date; schStart.value = s.start; schEnd.value = s.end; schPlace.value = s.place; schNote.value = s.note || ''; }
+      else { schDate.value = new Date().toISOString().slice(0,10); schStart.value = '15:30'; schEnd.value = '17:30'; schPlace.value = 'Kolam Renang A'; schNote.value = ''; }
       openModal('scheduleModal');
     }
     async function saveScheduleForm(e) {
-      e.preventDefault();
-      const id = document.getElementById('schId').value;
-      const item = {
-        id: id || uid(),
-        date: document.getElementById('schDate').value,
-        start: document.getElementById('schStart').value,
-        end: document.getElementById('schEnd').value,
-        place: document.getElementById('schPlace').value.trim(),
-        note: document.getElementById('schNote').value.trim()
-      };
-      if (id) {
-        const idx = state.schedules.findIndex(x => x.id === id);
-        if (idx !== -1) state.schedules[idx] = item;
-      } else {
-        state.schedules.push(item);
-      }
-      await persistState();
-      closeModal('scheduleModal');
-      renderSchedules();
-      showToast('Jadwal latihan disimpan.');
+      e.preventDefault(); if (!requireAdmin()) return;
+      const id = schId.value, item = { id: id || uid(), date: schDate.value, start: schStart.value, end: schEnd.value, place: schPlace.value.trim(), note: schNote.value.trim() };
+      if (id) { const idx = state.schedules.findIndex(x => x.id === id); if (idx !== -1) state.schedules[idx] = item; } else state.schedules.push(item);
+      await persistState(); closeModal('scheduleModal'); renderSchedules(); showToast('Jadwal disimpan.');
     }
-    async function deleteSchedule(id) {
-      state.schedules = state.schedules.filter(x => x.id !== id);
-      await persistState();
-      renderSchedules();
-      showToast('Jadwal latihan dihapus.');
-    }
-    function requestNotifPermission() {
-      if (!('Notification' in window)) return showToast('Browser ini tidak mendukung notifikasi.');
-      Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Notifikasi browser aktif!' : 'Izin notifikasi ditolak.'));
-    }
-    function testNotification() {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Tirta Buana Agung (TBA)', { body: 'Incoming latihan jam 15:30 sampai 17:30 di Kolam Renang A' });
-      } else {
-        showToast('Incoming latihan jam 15:30 sampai 17:30 di Kolam Renang A');
-      }
-    }
+    async function deleteSchedule(id) { if (!requireAdmin()) return; state.schedules = state.schedules.filter(x => x.id !== id); await persistState(); renderSchedules(); }
+    function requestNotifPermission() { if ('Notification' in window) Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Notifikasi aktif!' : 'Izin ditolak.')); }
+    function testNotification() { showToast('Incoming latihan jam 15:30 sampai 17:30 di Kolam Renang A'); }
     function updateIncomingBanner() {
-      const banner = document.getElementById('incomingBanner');
-      const text = document.getElementById('incomingBannerText');
-      if (!banner || !text) return;
-      const now = new Date();
-      const todayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const match = state.schedules.find(s => {
-        if (s.date !== todayKey) return false;
-        const [sh, sm] = (s.start || '00:00').split(':').map(Number);
-        const [eh, em] = (s.end || '23:59').split(':').map(Number);
-        const startMin = sh * 60 + sm;
-        const endMin = eh * 60 + em;
-        return nowMin >= startMin - 60 && nowMin <= endMin;
-      });
-      if (match) {
-        text.textContent = `Incoming latihan jam ${match.start} sampai ${match.end} di ${match.place}`;
-        banner.classList.remove('hidden');
-        if ('Notification' in window && Notification.permission === 'granted') {
-          const nKey = `${match.id}_${todayKey}`;
-          if (!notifiedIds.has(nKey)) {
-            notifiedIds.add(nKey);
-            new Notification('Incoming Latihan - TBA', { body: text.textContent });
-          }
-        }
-      } else {
-        banner.classList.add('hidden');
-      }
+      const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`, nowMin = now.getHours()*60 + now.getMinutes();
+      const match = state.schedules.find(s => { if (s.date !== today) return false; const [sh,sm] = s.start.split(':').map(Number), [eh,em] = s.end.split(':').map(Number); return nowMin >= sh*60+sm-60 && nowMin <= eh*60+em; });
+      incomingBanner.classList.toggle('hidden', !match);
+      if (match) incomingBannerText.textContent = `Incoming latihan jam ${match.start} sampai ${match.end} di ${match.place}`;
     }
 
-    // ---------- Backup & Restore ----------
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `Backup_TBA_${new Date().toISOString().slice(0,10)}.json`; a.click();
-      URL.revokeObjectURL(url);
-      showToast('File backup JSON berhasil diunduh.');
-    }
+    function exportBackupJSON() { const url = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `Backup_TBA_${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url); }
     function importBackupJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      if (!requireAdmin()) return;
+      const file = e.target.files[0]; if (!file) return;
       const r = new FileReader();
       r.onload = async (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed.athletes)) throw new Error();
-          state = parsed;
-          await persistState();
-          applyLogo(state.clubLogo);
-          initCalendarControls();
-          renderAthletes(); renderAttendance(); renderCompetitions(); renderSchedules();
-          showToast('Data berhasil dipulihkan dari backup!');
-        } catch {
-          showToast('File backup JSON tidak valid.');
-        }
+        try { const parsed = JSON.parse(ev.target.result); if (!Array.isArray(parsed.athletes)) throw new Error(); state = parsed; await persistState(); renderAll(); showToast('Backup dipulihkan.'); }
+        catch { showToast('File JSON tidak valid.'); }
       };
       r.readAsText(file);
     }
-
-    // ---------- Init ----------
+    function renderAll() { applyLogo(state.clubLogo); initCalendarControls(); renderAthletes(); renderAttendance(); renderCompetitions(); renderSchedules(); updateStats(); updateIncomingBanner(); applyAdminUI(); }
     function setupInlineManifest() {
-      const link = document.getElementById('pwaManifestLink');
-      if (!link) return;
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#0f2744" stroke="#fbbf24" stroke-width="4"/><text x="50" y="60" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800" font-family="sans-serif">TBA</text></svg>`;
-      const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(svgIcon);
-      const manifest = {
-        name: 'Tirta Buana Agung (TBA) Swimming Club',
-        short_name: 'TBA Club',
-        start_url: './',
-        display: 'standalone',
-        background_color: '#0f2744',
-        theme_color: '#0f2744',
-        icons: [{ src: iconUrl, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any' }]
-      };
-      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      const manifest = { name: 'Tirta Buana Agung (TBA) Swimming Club', short_name: 'TBA Club', start_url: './', display: 'standalone', background_color: '#0f2744', theme_color: '#0f2744', icons: [{ src: 'data:image/svg+xml,' + encodeURIComponent(svgIcon), sizes: '192x192 512x512', type: 'image/svg+xml' }] };
+      pwaManifestLink.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
     }
 
     window.onload = async function () {
       setupInlineManifest();
       await openDB();
       const saved = await dbGet('appState');
-      if (saved && Array.isArray(saved.athletes)) {
-        state = saved;
-      } else {
-        seedSampleData();
-        await dbSet('appState', state);
-      }
-      applyLogo(state.clubLogo);
-      initCalendarControls();
-      renderAthletes();
-      renderAttendance();
-      renderCompetitions();
-      renderSchedules();
-      updateStats();
-      updateIncomingBanner();
+      if (saved && Array.isArray(saved.athletes)) state = saved;
+      else { seedSampleData(); await dbSet('appState', state); }
+      renderAll();
+      footerYear.textContent = Math.max(2027, new Date().getFullYear());
       setInterval(updateIncomingBanner, 60000);
-      document.getElementById('footerYear').textContent = Math.max(2027, new Date().getFullYear());
+      if (window.initSupabaseSync) await window.initSupabaseSync();
+    };
+  </script>
+
+  <!-- Modul Supabase Cloud Sync + Realtime + Auth Admin -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://GANTI_PROJECT.supabase.co';
+    const SUPABASE_ANON_KEY = 'GANTI_ANON_KEY';
+    const ROW_ID = 'tba_main';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function pullFromCloud(notify = false) {
+      try {
+        setCloudStatus('Sinkronisasi...', true);
+        const { data, error } = await supabase.from('club_state').select('data').eq('id', ROW_ID).maybeSingle();
+        if (error) throw error;
+        if (data?.data && Array.isArray(data.data.athletes)) {
+          state = data.data;
+          await persistState(true);
+          renderAll();
+          setCloudStatus('Cloud Terhubung', true);
+          if (notify) showToast('Data cloud diperbarui.');
+        } else {
+          setCloudStatus('Cloud Kosong', false);
+        }
+      } catch (err) {
+        setCloudStatus('Offline / Cache', false);
+        if (notify) showToast('Gagal sync cloud: ' + err.message);
+      }
+    }
+
+    window.manualRefreshCloud = () => pullFromCloud(true);
+
+    window.pushStateToCloud = async function (nextState) {
+      try {
+        setCloudStatus('Menyimpan...', true);
+        const { error } = await supabase.from('club_state').upsert({ id: ROW_ID, data: nextState, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        setCloudStatus('Tersimpan Cloud', true);
+      } catch (err) {
+        setCloudStatus('Gagal Simpan', false);
+        showToast('Gagal simpan ke cloud: ' + err.message);
+      }
+    };
+
+    window.loginAdminCloud = async function (email, password) {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) { showToast('Login gagal: ' + error.message); return false; }
+      isAdmin = Boolean(data.session);
+      renderAll();
+      showToast('Login Admin berhasil.');
+      return true;
+    };
+
+    window.logoutAdminCloud = async function () {
+      await supabase.auth.signOut();
+      isAdmin = false;
+      renderAll();
+      showToast('Keluar dari Mode Admin.');
+    };
+
+    window.initSupabaseSync = async function () {
+      const { data: { session } } = await supabase.auth.getSession();
+      isAdmin = Boolean(session);
+      applyAdminUI();
+      await pullFromCloud(false);
+
+      supabase.auth.onAuthStateChange((_ev, nextSession) => {
+        isAdmin = Boolean(nextSession);
+        renderAll();
+      });
+
+      supabase
+        .channel('tba-club-state-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'club_state', filter: `id=eq.${ROW_ID}` }, () => {
+          pullFromCloud(false);
+        })
+        .subscribe();
     };
   </script>
 </body>
